@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>盛玺蝶 | 好奇心田野报告</title>
+    <style>
+        /* ========== CSS 样式将在下一批发送 ========== */
+    </style>
+</head>
+<body>
+    <!-- 梦幻粒子背景 -->
+    <div class="particles-container" id="particles"></div>
+
+    <!-- 自定义蝴蝶光标 -->
+    <div class="butterfly-cursor" id="butterflyCursor">🦋</div>
+
+    <!-- ==================== 封面首屏 ==================== -->
+    <section class="cover-screen" id="coverScreen">
+        <div class="cover-noise"></div>
+        <div class="cover-content">
+            <div class="cover-subtitle-top">CURIOSITY · FIELD · REPORT</div>
+            <h1 class="cover-title">好奇心<br>田野报告</h1>
+            <div class="cover-divider"></div>
+            <p class="cover-author">盛玺蝶 · 策展手册</p>
+            <p class="cover-tagline" id="coverTagline"></p>
+            <div class="cover-butterfly" id="coverButterfly">
+                <svg viewBox="0 0 120 80" class="butterfly-svg">
+                    <defs>
+                        <linearGradient id="wingGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#7EB8DA;stop-opacity:0.9"/>
+                            <stop offset="50%" style="stop-color:#9B8EC4;stop-opacity:0.8"/>
+                            <stop offset="100%" style="stop-color:#7EB8DA;stop-opacity:0.9"/>
+                        </linearGradient>
+                        <linearGradient id="wingGradient2" x1="100%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#8FBFA0;stop-opacity:0.85"/>
+                            <stop offset="50%" style="stop-color:#7EB8DA;stop-opacity:0.8"/>
+                            <stop offset="100%" style="stop-color:#8FBFA0;stop-opacity:0.85"/>
+                        </linearGradient>
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <!-- 左翅 -->
+                    <path d="M60,40 C40,20 10,10 10,25 C10,35 25,40 35,42 C25,44 10,50 10,60 C10,70 35,60 60,45" fill="url(#wingGradient1)" opacity="0.85" filter="url(#glow)"/>
+                    <!-- 右翅 -->
+                    <path d="M60,40 C80,20 110,10 110,25 C110,35 95,40 85,42 C95,44 110,50 110,60 C110,70 85,60 60,45" fill="url(#wingGradient2)" opacity="0.85" filter="url(#glow)"/>
+                    <!-- 身体 -->
+                    <ellipse cx="60" cy="42" rx="3" ry="18" fill="#5B6E7A" opacity="0.9"/>
+                    <!-- 触角 -->
+                    <path d="M59,26 C55,16 48,12 46,8" stroke="#5B6E7A" stroke-width="1.2" fill="none" opacity="0.8"/>
+                    <path d="M61,26 C65,16 72,12 74,8" stroke="#5B6E7A" stroke-width="1.2" fill="none" opacity="0.8"/>
+                </svg>
+            </div>
+            <p class="cover-hint">触碰蝴蝶，开始翻阅</p>
+        </div>
+        <div class="scroll-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </section>
+
+    <!-- ==================== 扉页：关于我 ==================== -->
+    <section class="section preface-section" id="preface">
+        <div class="section-noise"></div>
+        <div class="container">
+            <div class="preface-layout">
+                <div class="preface-left">
+                    <div class="section-label">· 扉页 ·</div>
+                    <h2 class="section-title">关于这只<br>蝴蝶</h2>
+                    <div class="gemini-badge">
+                        <span class="gemini-symbol">♊</span>
+                        <span class="gemini-text">双子座 · 双面旅人</span>
+                    </div>
+                </div>
+                <div class="preface-right">
+                    <p class="preface-text-intro">
+                        我是一名在商业、艺术与科技边界<span class="highlight-text">不断迁徙的好奇心旅人</span>。
+                    </p>
+                    <p class="preface-text">
+                        过往经历覆盖互联网大厂、公益组织、出版社、法院等多元场域。每一次停留，都是一场向未知的探索——快速学习、深度融入、留下印记，然后再次振翅出发。
+                    </p>
+                    <p class="preface-text">
+                        我相信，最好的故事诞生于交叉地带。在这里，整合营销与人文审美交织，数据理性与内容感性共鸣。
+                    </p>
+                    <div class="preface-contact">
+                        <span>📧 19850389010@163.com</span>
+                        <span class="contact-divider">|</span>
+                        <span>📱 19850389010</span>
+                    </div>
+                    <div class="enfj-badge">
+                        <span>ENFJ · 主人公</span>
+                        <span class="enfj-desc">天生的叙事者，永远相信故事的力量</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
