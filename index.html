@@ -5,16 +5,976 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>盛玺蝶 | 好奇心田野报告</title>
     <style>
-        /* ========== CSS 样式将在下一批发送 ========== */
+        /* ========== 全局样式与梦核氛围 ========== */
+        :root {
+            --bg: #F5F0E8;
+            --text: #3A4A5C;
+            --text-light: #6B7D8E;
+            --blue: #7EB8DA;
+            --purple: #9B8EC4;
+            --green: #8FBFA0;
+            --gold: #C4A882;
+            --card-bg: rgba(255,252,247,0.85);
+            --shadow: 0 4px 30px rgba(60,70,90,0.08);
+            --font-serif: 'Noto Serif SC', 'STSong', 'SimSun', 'Songti SC', serif;
+            --font-sans: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+ 
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+ 
+        html {
+            scroll-behavior: smooth;
+        }
+ 
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            cursor: default;
+            overflow-x: hidden;
+            position: relative;
+        }
+ 
+        /* 噪点纹理叠加 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            opacity: 0.6;
+            mix-blend-mode: multiply;
+        }
+ 
+        /* 自定义蝴蝶光标（仅在大屏幕显示） */
+        @media (min-width: 768px) {
+            .butterfly-cursor {
+                position: fixed;
+                width: 24px;
+                height: 24px;
+                pointer-events: none;
+                z-index: 10000;
+                transform: translate(-50%, -50%);
+                font-size: 20px;
+                opacity: 0.7;
+                transition: opacity 0.2s;
+                mix-blend-mode: difference;
+            }
+            a:hover ~ .butterfly-cursor,
+            .portfolio-item:hover ~ .butterfly-cursor,
+            .specimen-card:hover ~ .butterfly-cursor,
+            .migration-point:hover ~ .butterfly-cursor {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.3);
+            }
+        }
+ 
+        /* 梦幻粒子容器 */
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+ 
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: radial-gradient(circle, rgba(126,184,218,0.4) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: floatUp linear infinite;
+            opacity: 0;
+        }
+ 
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) translateX(0) scale(0.8);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.2;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(40px) scale(0.2);
+                opacity: 0;
+            }
+        }
+ 
+        /* ========== 封面首屏 ========== */
+        .cover-screen {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+            background: radial-gradient(ellipse at center, #F5F0E8 30%, #E8E0D5 100%);
+        }
+ 
+        .cover-noise {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+ 
+        .cover-content {
+            position: relative;
+            z-index: 2;
+            animation: fadeInUp 1.2s ease-out;
+        }
+ 
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+ 
+        .cover-subtitle-top {
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            letter-spacing: 0.5em;
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+        }
+ 
+        .cover-title {
+            font-family: var(--font-serif);
+            font-size: clamp(3rem, 8vw, 5.5rem);
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.05em;
+        }
+ 
+        .cover-divider {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--blue), var(--purple), var(--green));
+            margin: 0 auto 1.5rem;
+            border-radius: 1px;
+        }
+ 
+        .cover-author {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            color: var(--text-light);
+            margin-bottom: 0.8rem;
+            letter-spacing: 0.1em;
+        }
+ 
+        .cover-tagline {
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            color: var(--text-light);
+            min-height: 1.5em;
+            margin-bottom: 2.5rem;
+        }
+ 
+        .cover-tagline::after {
+            content: '|';
+            animation: blink 0.8s infinite;
+            color: var(--purple);
+            font-weight: 300;
+        }
+ 
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+ 
+        .cover-butterfly {
+            display: inline-block;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            animation: butterflyFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 10px 20px rgba(126,184,218,0.3));
+        }
+ 
+        .cover-butterfly:hover {
+            transform: scale(1.1);
+        }
+ 
+        .butterfly-svg {
+            width: 120px;
+            height: 80px;
+        }
+ 
+        @keyframes butterflyFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-8px) rotate(1deg); }
+            75% { transform: translateY(4px) rotate(-1deg); }
+        }
+ 
+        .cover-hint {
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            opacity: 0.7;
+            letter-spacing: 0.1em;
+        }
+ 
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            z-index: 2;
+        }
+ 
+        .scroll-indicator span {
+            display: block;
+            width: 2px;
+            height: 8px;
+            background: var(--text-light);
+            border-radius: 1px;
+            opacity: 0.5;
+            animation: scrollPulse 1.5s infinite;
+        }
+ 
+        .scroll-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .scroll-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+ 
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+ 
+        /* ========== 通用版块样式 ========== */
+        .section {
+            position: relative;
+            padding: 100px 0;
+            overflow: hidden;
+        }
+ 
+        .section-noise {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            z-index: 0;
+        }
+ 
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 30px;
+            position: relative;
+            z-index: 1;
+        }
+ 
+        .section-label {
+            font-family: var(--font-serif);
+            font-size: 0.9rem;
+            color: var(--purple);
+            letter-spacing: 0.3em;
+            margin-bottom: 0.8rem;
+        }
+ 
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+ 
+        .section-desc {
+            color: var(--text-light);
+            font-size: 1.05rem;
+            margin-bottom: 3rem;
+            font-family: var(--font-serif);
+            font-style: italic;
+        }
+ 
+        .highlight-text {
+            background: linear-gradient(120deg, rgba(126,184,218,0.2) 0%, rgba(155,142,196,0.2) 100%);
+            padding: 0 4px;
+            border-radius: 2px;
+        }
+ 
+        /* ========== 扉页 ========== */
+        .preface-section {
+            background: linear-gradient(180deg, #F5F0E8 0%, #EDE7DB 100%);
+        }
+ 
+        .preface-layout {
+            display: flex;
+            gap: 80px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+ 
+        .preface-left {
+            flex: 1;
+            min-width: 200px;
+        }
+ 
+        .preface-right {
+            flex: 2;
+            min-width: 300px;
+        }
+ 
+        .gemini-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 1.5rem;
+            padding: 8px 18px;
+            background: rgba(155,142,196,0.1);
+            border: 1px solid rgba(155,142,196,0.3);
+            border-radius: 25px;
+            font-size: 0.9rem;
+            color: var(--purple);
+        }
+ 
+        .gemini-symbol {
+            font-size: 1.3rem;
+        }
+ 
+        .preface-text-intro {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+ 
+        .preface-text {
+            font-size: 1rem;
+            line-height: 1.9;
+            margin-bottom: 1rem;
+            color: var(--text-light);
+        }
+ 
+        .preface-contact {
+            margin: 2rem 0 1.5rem;
+            font-size: 0.95rem;
+            color: var(--text);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+ 
+        .contact-divider {
+            color: var(--text-light);
+            opacity: 0.4;
+        }
+ 
+        .enfj-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(143,191,160,0.1);
+            border: 1px solid rgba(143,191,160,0.3);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--green);
+        }
+ 
+        .enfj-desc {
+            margin-left: 8px;
+            font-style: italic;
+            opacity: 0.8;
+        }
+ 
+        /* ========== 迁徙地图 ========== */
+        .migration-section {
+            background: #F5F0E8;
+        }
+ 
+        .migration-map {
+            position: relative;
+            width: 100%;
+            min-height: 420px;
+            background: rgba(255,252,247,0.5);
+            border-radius: 20px;
+            padding: 30px 10px;
+            overflow: hidden;
+        }
+ 
+        .migration-path {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+ 
+        .migration-point {
+            position: absolute;
+            cursor: pointer;
+            z-index: 2;
+        }
+ 
+        .point-dot {
+            width: 16px;
+            height: 16px;
+            background: var(--blue);
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 15px rgba(126,184,218,0.5);
+            transition: transform 0.3s;
+        }
+ 
+        .point-dot::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid rgba(126,184,218,0.4);
+            animation: pulseDot 2s infinite;
+        }
+ 
+        .highlight-point .point-dot {
+            background: var(--purple);
+            box-shadow: 0 0 20px rgba(155,142,196,0.6);
+        }
+ 
+        @keyframes pulseDot {
+            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.6; }
+            100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+        }
+ 
+        .point-card {
+            position: absolute;
+            bottom: 35px;
+            left: -20px;
+            width: 280px;
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.6);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(8px);
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+ 
+        .migration-point:hover .point-card {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+ 
+        .point-time {
+            font-size: 0.75rem;
+            color: var(--purple);
+            letter-spacing: 0.1em;
+            margin-bottom: 4px;
+        }
+ 
+        .point-company {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+ 
+        .point-role {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+ 
+        .point-story {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            line-height: 1.6;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+ 
+        .point-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+ 
+        .point-tags span {
+            font-size: 0.7rem;
+            padding: 3px 10px;
+            background: rgba(126,184,218,0.12);
+            color: var(--blue);
+            border-radius: 12px;
+            letter-spacing: 0.05em;
+        }
+ 
+        /* 响应式调整地图位置 */
+        @media (max-width: 768px) {
+            .migration-map {
+                min-height: auto;
+                display: flex;
+                flex-direction: column;
+                gap: 30px;
+                padding: 20px;
+            }
+            .migration-point {
+                position: static;
+                display: flex;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            .point-card {
+                position: static;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                width: 100%;
+                box-shadow: none;
+                background: transparent;
+                backdrop-filter: none;
+                border: none;
+                padding: 0;
+            }
+            .migration-path {
+                display: none;
+            }
+        }
+ 
+        /* ========== 标本集 ========== */
+        .specimen-section {
+            background: linear-gradient(180deg, #EDE7DB 0%, #F5F0E8 100%);
+        }
+ 
+        .specimen-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 30px;
+        }
+ 
+        .specimen-card {
+            perspective: 1000px;
+            height: 340px;
+            cursor: pointer;
+        }
+ 
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+ 
+        .specimen-card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+ 
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            text-align: center;
+        }
+ 
+        .card-back {
+            transform: rotateY(180deg);
+            justify-content: flex-start;
+            text-align: left;
+            padding: 25px 20px;
+            background: rgba(255,252,247,0.95);
+        }
+ 
+        .card-back h4 {
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+ 
+        .card-back .card-time {
+            font-size: 0.75rem;
+            color: var(--purple);
+            letter-spacing: 0.08em;
+            margin-bottom: 12px;
+        }
+ 
+        .card-back ul {
+            list-style: none;
+            padding: 0;
+            font-size: 0.82rem;
+            color: var(--text-light);
+            line-height: 1.7;
+        }
+ 
+        .card-back ul li {
+            margin-bottom: 8px;
+            padding-left: 15px;
+            position: relative;
+        }
+ 
+        .card-back ul li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: var(--blue);
+        }
+ 
+        .specimen-frame {
+            position: relative;
+        }
+ 
+        .specimen-icon {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+        }
+ 
+        .specimen-frame h3 {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+ 
+        .specimen-tagline {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            font-style: italic;
+        }
+ 
+        .flip-hint {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: var(--purple);
+            opacity: 0.7;
+            letter-spacing: 0.1em;
+        }
+ 
+        .education-card .specimen-icon {
+            font-size: 3rem;
+        }
+ 
+        /* ========== 作品集采撷箱 ========== */
+        .portfolio-section {
+            background: #F5F0E8;
+        }
+ 
+        .portfolio-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            background: rgba(255,252,247,0.4);
+            border-radius: 24px;
+            border: 1px solid rgba(200,190,175,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+ 
+        .portfolio-bg-texture {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 30% 40%, rgba(126,184,218,0.06) 0%, transparent 50%),
+                              radial-gradient(circle at 70% 60%, rgba(155,142,196,0.06) 0%, transparent 50%);
+            pointer-events: none;
+        }
+ 
+        .portfolio-item {
+            position: relative;
+            width: 140px;
+            height: 180px;
+            background: var(--card-bg);
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1.2);
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.04);
+            z-index: 1;
+        }
+ 
+        .portfolio-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(126,184,218,0.15);
+            border-color: rgba(126,184,218,0.4);
+        }
+ 
+        .item-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(155,142,196,0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+ 
+        .portfolio-item:hover .item-glow {
+            opacity: 1;
+        }
+ 
+        .item-visual {
+            position: relative;
+            z-index: 2;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            transition: transform 0.3s;
+        }
+ 
+        .portfolio-item:hover .item-visual {
+            transform: scale(1.1);
+        }
+ 
+        .item-label {
+            font-family: var(--font-serif);
+            font-size: 0.95rem;
+            color: var(--text);
+            font-weight: 600;
+            z-index: 2;
+        }
+ 
+        .item-desc {
+            font-size: 0.7rem;
+            color: var(--text-light);
+            margin-top: 4px;
+            z-index: 2;
+            letter-spacing: 0.05em;
+        }
+ 
+        /* 收音机波纹 */
+        .radio-waves {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            margin-top: 6px;
+            justify-content: center;
+        }
+ 
+        .radio-waves span {
+            display: block;
+            width: 3px;
+            height: 12px;
+            background: var(--purple);
+            border-radius: 2px;
+            animation: wave 1s infinite alternate;
+        }
+ 
+        .radio-waves span:nth-child(2) { height: 16px; animation-delay: 0.2s; }
+        .radio-waves span:nth-child(3) { height: 10px; animation-delay: 0.4s; }
+ 
+        @keyframes wave {
+            to { transform: scaleY(1.8); opacity: 0.5; }
+        }
+ 
+        /* 镜子闪光 */
+        .mirror-shine {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            width: 15px;
+            height: 15px;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+ 
+        /* ========== 弹窗 ========== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(30,35,45,0.6);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+ 
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+ 
+        .modal-content {
+            background: #FCF9F4;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 40px 35px;
+            position: relative;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+            border: 1px solid rgba(200,190,175,0.5);
+            animation: modalIn 0.4s ease-out;
+        }
+ 
+        @keyframes modalIn {
+            from { transform: translateY(20px) scale(0.96); opacity: 0; }
+        }
+ 
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: color 0.2s;
+        }
+ 
+        .modal-close:hover {
+            color: var(--purple);
+        }
+ 
+        .modal-body h3 {
+            font-family: var(--font-serif);
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+        }
+ 
+        .modal-body p, .modal-body li {
+            font-size: 0.95rem;
+            color: var(--text-light);
+            line-height: 1.8;
+        }
+ 
+        .modal-body a {
+            color: var(--purple);
+            text-decoration: none;
+            border-bottom: 1px dashed var(--purple);
+            transition: opacity 0.2s;
+        }
+ 
+        .modal-body a:hover {
+            opacity: 0.7;
+        }
+ 
+        /* ========== 页脚 ========== */
+        .site-footer {
+            text-align: center;
+            padding: 60px 20px 40px;
+            background: #EDE7DB;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            position: relative;
+        }
+ 
+        .footer-butterfly {
+            width: 50px;
+            margin: 0 auto 20px;
+            opacity: 0.6;
+        }
+ 
+        .footer-contact {
+            margin: 8px 0;
+        }
+ 
+        .footer-quote {
+            margin-top: 20px;
+            font-family: var(--font-serif);
+            font-style: italic;
+            color: var(--purple);
+            opacity: 0.7;
+        }
+ 
+        /* ========== 响应式 ========== */
+        @media (max-width: 600px) {
+            .section {
+                padding: 60px 0;
+            }
+            .preface-layout {
+                flex-direction: column;
+                gap: 30px;
+            }
+            .portfolio-box {
+                gap: 20px;
+            }
+            .portfolio-item {
+                width: 120px;
+                height: 150px;
+            }
+        }
     </style>
 </head>
 <body>
-    <!-- 梦幻粒子背景 -->
+    <!-- 梦幻粒子 -->
     <div class="particles-container" id="particles"></div>
-
-    <!-- 自定义蝴蝶光标 -->
-    <div class="butterfly-cursor" id="butterflyCursor">🦋</div>
-
+ 
+    <!-- 蝴蝶光标 -->
+    <div class="butterfly-cursor" id="butterflyCursor">��</div>
+ 
     <!-- ==================== 封面首屏 ==================== -->
     <section class="cover-screen" id="coverScreen">
         <div class="cover-noise"></div>
@@ -45,13 +1005,9 @@
                             </feMerge>
                         </filter>
                     </defs>
-                    <!-- 左翅 -->
                     <path d="M60,40 C40,20 10,10 10,25 C10,35 25,40 35,42 C25,44 10,50 10,60 C10,70 35,60 60,45" fill="url(#wingGradient1)" opacity="0.85" filter="url(#glow)"/>
-                    <!-- 右翅 -->
                     <path d="M60,40 C80,20 110,10 110,25 C110,35 95,40 85,42 C95,44 110,50 110,60 C110,70 85,60 60,45" fill="url(#wingGradient2)" opacity="0.85" filter="url(#glow)"/>
-                    <!-- 身体 -->
                     <ellipse cx="60" cy="42" rx="3" ry="18" fill="#5B6E7A" opacity="0.9"/>
-                    <!-- 触角 -->
                     <path d="M59,26 C55,16 48,12 46,8" stroke="#5B6E7A" stroke-width="1.2" fill="none" opacity="0.8"/>
                     <path d="M61,26 C65,16 72,12 74,8" stroke="#5B6E7A" stroke-width="1.2" fill="none" opacity="0.8"/>
                 </svg>
@@ -59,12 +1015,10 @@
             <p class="cover-hint">触碰蝴蝶，开始翻阅</p>
         </div>
         <div class="scroll-indicator">
-            <span></span>
-            <span></span>
-            <span></span>
+            <span></span><span></span><span></span>
         </div>
     </section>
-
+ 
     <!-- ==================== 扉页：关于我 ==================== -->
     <section class="section preface-section" id="preface">
         <div class="section-noise"></div>
@@ -89,9 +1043,9 @@
                         我相信，最好的故事诞生于交叉地带。在这里，整合营销与人文审美交织，数据理性与内容感性共鸣。
                     </p>
                     <div class="preface-contact">
-                        <span>📧 19850389010@163.com</span>
+                        <span>�� 19850389010@163.com</span>
                         <span class="contact-divider">|</span>
-                        <span>📱 19850389010</span>
+                        <span>�� 19850389010</span>
                     </div>
                     <div class="enfj-badge">
                         <span>ENFJ · 主人公</span>
@@ -101,3 +1055,360 @@
             </div>
         </div>
     </section>
+ 
+    <!-- ==================== 迁徙地图：实习经历 ==================== -->
+    <section class="section migration-section" id="migration">
+        <div class="section-noise"></div>
+        <div class="container">
+            <div class="section-label">· 迁徙地图 ·</div>
+            <h2 class="section-title">实习旅程</h2>
+            <p class="section-desc">每一处停留，都是一场向未知的探索</p>
+ 
+            <div class="migration-map">
+                <svg class="migration-path" viewBox="0 0 800 200" preserveAspectRatio="none">
+                    <path d="M50,100 C200,160 350,40 500,100 C600,140 700,60 750,100" stroke="rgba(126,184,218,0.4)" stroke-width="2" stroke-dasharray="8,6" fill="none"/>
+                </svg>
+ 
+                <div class="migration-point" style="top:25%;left:18%;">
+                    <div class="point-dot"></div>
+                    <div class="point-card">
+                        <div class="point-time">2022.08 - 2023.02</div>
+                        <div class="point-company">字节跳动 · 中国企业社会责任</div>
+                        <div class="point-role">员工公益活动运营实习生</div>
+                        <div class="point-story">初次飞入互联网的花园，在公益与商业的交界处，学习如何让善意规模化。</div>
+                        <div class="point-tags"><span>活动运营</span><span>资源拓展</span><span>SOP搭建</span></div>
+                    </div>
+                </div>
+ 
+                <div class="migration-point" style="top:55%;left:42%;">
+                    <div class="point-dot"></div>
+                    <div class="point-card">
+                        <div class="point-time">2025.07 - 2025.12</div>
+                        <div class="point-company">南京市中级人民法院</div>
+                        <div class="point-role">研究室、国际商事法庭实习生</div>
+                        <div class="point-story">在司法的殿堂里，我发现了另一种严谨之美。</div>
+                        <div class="point-tags"><span>活动组织</span><span>内容编辑</span><span>案例分析</span></div>
+                    </div>
+                </div>
+ 
+                <div class="migration-point" style="top:20%;left:68%;">
+                    <div class="point-dot highlight-point"></div>
+                    <div class="point-card">
+                        <div class="point-time">2026.01 - 2026.07</div>
+                        <div class="point-company">字节跳动 · 抖音生活服务</div>
+                        <div class="point-role">政务文旅IP运营实习生</div>
+                        <div class="point-story">振翅飞向更广阔的天空，在数据与创意的共振中找到了节奏。</div>
+                        <div class="point-tags"><span>整合营销</span><span>全流程运营</span><span>数据复盘</span></div>
+                    </div>
+                </div>
+ 
+                <div class="migration-point" style="top:60%;left:85%;">
+                    <div class="point-dot"></div>
+                    <div class="point-card">
+                        <div class="point-time">Now · 下一站</div>
+                        <div class="point-company">期待与你相遇</div>
+                        <div class="point-role">好奇心永不靠岸</div>
+                        <div class="point-story">每一次迁徙都是为了更远的飞行。</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+ 
+    <!-- ==================== 标本集：校园与项目经历 ==================== -->
+    <section class="section specimen-section" id="specimen">
+        <div class="section-noise"></div>
+        <div class="container">
+            <div class="section-label">· 标本集 ·</div>
+            <h2 class="section-title">校园与项目<br>经历</h2>
+            <p class="section-desc">每一段经历，都是采集到的独特标本</p>
+ 
+            <div class="specimen-grid">
+                <div class="specimen-card" onclick="this.classList.toggle('flipped')">
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <div class="specimen-frame">
+                                <div class="specimen-icon">��️</div>
+                                <h3>小南时光 · 主播团团长</h3>
+                                <p class="specimen-tagline">用声音传递人文温度</p>
+                                <span class="flip-hint">点击翻转 →</span>
+                            </div>
+                        </div>
+                        <div class="card-back">
+                            <h4>南京大学出版社"小南时光"工作室</h4>
+                            <p class="card-time">2020.04 - 2022.06</p>
+                            <ul>
+                                <li>录制并剪辑有声电台稿件20余篇，发布于公众号、喜马拉雅，获南京大学官微转发，累计阅读量1w+</li>
+                                <li>牵头国庆校园读书月活动，吸引千余名师生参与</li>
+                                <li>执行"寻找江苏高校最美读书声"项目，VV达14.7w+</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+ 
+                <div class="specimen-card" onclick="this.classList.toggle('flipped')">
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <div class="specimen-frame">
+                                <div class="specimen-icon">��</div>
+                                <h3>招生宣传 · 媒体宣传负责人</h3>
+                                <p class="specimen-tagline">让创意在校园落地生花</p>
+                                <span class="flip-hint">点击翻转 →</span>
+                            </div>
+                        </div>
+                        <div class="card-back">
+                            <h4>南京大学招生宣传志愿者协会</h4>
+                            <p class="card-time">2020.04 - 2021.06</p>
+                            <ul>
+                                <li>策划"招生宣传形象设计大赛""献礼校庆VLOG大赛"，评审1000+作品</li>
+                                <li>组织"南星梦想计划"，统筹4000+本硕学生，覆盖近900所中学</li>
+                                <li>策划4项支线活动矩阵，完成全渠道宣传落地</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+ 
+                <div class="specimen-card" onclick="this.classList.toggle('flipped')">
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <div class="specimen-frame">
+                                <div class="specimen-icon">��</div>
+                                <h3>PEER毅恒挚友 · 教育项目导师</h3>
+                                <p class="specimen-tagline">在教育的土壤里播种</p>
+                                <span class="flip-hint">点击翻转 →</span>
+                            </div>
+                        </div>
+                        <div class="card-back">
+                            <h4>PEER 毅恒挚友</h4>
+                            <p class="card-time">2021.05 - 2021.12</p>
+                            <ul>
+                                <li>独立策划社会议题研讨与实践课程，带领50+准高一学生学习</li>
+                                <li>完成430+页暑期项目成果集整理</li>
+                                <li>公益周发起募捐，募集可支持县域学生133个月素质教育活动的资金</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+ 
+                <div class="specimen-card education-card" onclick="this.classList.toggle('flipped')">
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <div class="specimen-frame">
+                                <div class="specimen-icon">��</div>
+                                <h3>教育背景</h3>
+                                <p class="specimen-tagline">南京大学 · 法律史硕士</p>
+                                <span class="flip-hint">点击翻转 →</span>
+                            </div>
+                        </div>
+                        <div class="card-back">
+                            <h4>南京大学</h4>
+                            <ul>
+                                <li><strong>法律史 硕士</strong> | 2024.09-2027.06<br>校级学业奖学金一等（专业排名第一），校级优秀研究生，校级优秀志愿者</li>
+                                <li style="margin-top:8px;"><strong>法学 本科</strong> | 2019.09-2023.07<br>校级人民奖学金二等及单项（连续三年），招生工作优秀志愿者</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+ 
+    <!-- ==================== 作品集：采撷箱 ==================== -->
+    <section class="section portfolio-section" id="portfolio">
+        <div class="section-noise"></div>
+        <div class="container">
+            <div class="section-label">· 采撷箱 ·</div>
+            <h2 class="section-title">作品集</h2>
+            <p class="section-desc">点击每件物品，探索我的创作</p>
+ 
+            <div class="portfolio-box">
+                <div class="portfolio-bg-texture"></div>
+                <div class="portfolio-item book-item" onclick="openPortfolio('book')">
+                    <div class="item-glow"></div>
+                    <div class="item-visual"><div class="book-icon">��</div></div>
+                    <div class="item-label">翻开手稿</div>
+                    <div class="item-desc">策划案 / 文案作品</div>
+                </div>
+ 
+                <div class="portfolio-item radio-item" onclick="openPortfolio('radio')">
+                    <div class="item-glow"></div>
+                    <div class="item-visual">
+                        <div class="radio-icon">��</div>
+                        <div class="radio-waves"><span></span><span></span><span></span></div>
+                    </div>
+                    <div class="item-label">收听电台</div>
+                    <div class="item-desc">音频 / 播客作品</div>
+                </div>
+ 
+                <div class="portfolio-item mirror-item" onclick="openPortfolio('mirror')">
+                    <div class="item-glow"></div>
+                    <div class="item-visual">
+                        <div class="mirror-icon">��</div>
+                        <div class="mirror-shine"></div>
+                    </div>
+                    <div class="item-label">窥见光影</div>
+                    <div class="item-desc">摄影 / 视觉作品</div>
+                </div>
+ 
+                <div class="portfolio-item frame-item" onclick="openPortfolio('frame')">
+                    <div class="item-glow"></div>
+                    <div class="item-visual"><div class="frame-icon">��️</div></div>
+                    <div class="item-label">查看更多</div>
+                    <div class="item-desc">其他作品与链接</div>
+                </div>
+            </div>
+        </div>
+    </section>
+ 
+    <!-- ==================== 作品弹窗 ==================== -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+        <div class="modal-content" id="modalContent" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+ 
+    <!-- ==================== 页脚 ==================== -->
+    <footer class="site-footer">
+        <div class="footer-butterfly">
+            <svg viewBox="0 0 60 40" class="footer-svg">
+                <path d="M30,20 C20,10 5,5 5,12 C5,17 12,20 17,21 C12,22 5,25 5,30 C5,35 17,30 30,22" fill="rgba(159,180,202,0.5)"/>
+                <path d="M30,20 C40,10 55,5 55,12 C55,17 48,20 43,21 C48,22 55,25 55,30 C55,35 43,30 30,22" fill="rgba(159,180,202,0.5)"/>
+            </svg>
+        </div>
+        <p>盛玺蝶 · 好奇心田野报告</p>
+        <p class="footer-contact">�� 19850389010@163.com | �� 19850389010</p>
+        <p class="footer-quote">"一只不断迁徙的蝴蝶，在每一个停留的地方，都留下了翅膀的痕迹。"</p>
+    </footer>
+ 
+    <script>
+        // ========== 打字机效果 ==========
+        const tagline = "一名在商业、艺术与科技边界不断迁徙的旅人";
+        const taglineElement = document.getElementById('coverTagline');
+        let charIndex = 0;
+ 
+        function typeWriter() {
+            if (charIndex < tagline.length) {
+                taglineElement.textContent += tagline.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeWriter, 80);
+            }
+        }
+        window.addEventListener('load', () => {
+            setTimeout(typeWriter, 600);
+        });
+ 
+        // ========== 封面蝴蝶点击滚动 ==========
+        document.getElementById('coverButterfly').addEventListener('click', function() {
+            document.getElementById('preface').scrollIntoView({ behavior: 'smooth' });
+        });
+ 
+        // ========== 蝴蝶光标跟随 ==========
+        const cursor = document.getElementById('butterflyCursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+ 
+        // ========== 梦幻粒子生成 ==========
+        const particlesContainer = document.getElementById('particles');
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            const size = Math.random() * 8 + 3;
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.bottom = '-10px';
+            particle.style.animationDuration = Math.random() * 12 + 8 + 's';
+            particle.style.animationDelay = Math.random() * 5 + 's';
+            particlesContainer.appendChild(particle);
+ 
+            particle.addEventListener('animationend', () => {
+                particle.remove();
+            });
+        }
+ 
+        setInterval(createParticle, 800);
+        for (let i = 0; i < 15; i++) {
+            setTimeout(createParticle, i * 200);
+        }
+ 
+        // ========== 作品集弹窗内容 ==========
+        const portfolioData = {
+            book: {
+                title: '�� 文案与策划案',
+                content: `
+                    <p>这里可以放置你的策划案链接或描述。例如：</p>
+                    <ul>
+                        <li><a href="#" target="_blank">惠游临港整合营销方案</a></li>
+                        <li><a href="#" target="_blank">宝山滨江松弛生活季策划</a></li>
+                        <li><a href="#" target="_blank">更多文案作品集</a></li>
+                    </ul>
+                    <p style="margin-top:12px;font-size:0.85rem;color:#999;">（你可以把 # 替换为实际链接）</p>
+                `
+            },
+            radio: {
+                title: '�� 音频与播客',
+                content: `
+                    <p>小南时光有声电台作品：</p>
+                    <ul>
+                        <li><a href="#" target="_blank">作品名称1 - 喜马拉雅链接</a></li>
+                        <li><a href="#" target="_blank">作品名称2 - 公众号音频</a></li>
+                    </ul>
+                    <p style="margin-top:12px;">共计20余篇音频作品，风格温暖治愈。</p>
+                `
+            },
+            mirror: {
+                title: '�� 摄影与视觉',
+                content: `
+                    <p>学院摄影大赛特等奖作品及更多：</p>
+                    <ul>
+                        <li><a href="#" target="_blank">摄影作品相册链接</a></li>
+                        <li><a href="#" target="_blank">视觉设计作品集</a></li>
+                    </ul>
+                    <p style="margin-top:12px;">擅长捕捉符合品牌调性的视觉瞬间。</p>
+                `
+            },
+            frame: {
+                title: '��️ 更多作品与链接',
+                content: `
+                    <p>欢迎探索我的完整作品库：</p>
+                    <ul>
+                        <li><a href="#" target="_blank">个人作品集主页</a></li>
+                        <li><a href="#" target="_blank">LinkedIn / 即刻 / 小红书</a></li>
+                        <li>�� 19850389010@163.com</li>
+                    </ul>
+                `
+            }
+        };
+ 
+        function openPortfolio(type) {
+            const modal = document.getElementById('modalOverlay');
+            const body = document.getElementById('modalBody');
+            const data = portfolioData[type];
+            body.innerHTML = `<h3>${data.title}</h3>${data.content}`;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+ 
+        function closeModal(event) {
+            if (event && event.target !== document.getElementById('modalOverlay')) return;
+            const modal = document.getElementById('modalOverlay');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+ 
+        // ESC 关闭弹窗
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.getElementById('modalOverlay').classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+ 
+        // ========== 移动端触摸优化：标本卡片翻转 ==========
+        // 已经通过 onclick 实现，无需额外代码
+    </script>
+</body>
+</html>
